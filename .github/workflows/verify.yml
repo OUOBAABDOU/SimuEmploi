@@ -1,0 +1,126 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: simuemploi
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: simuemploi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U simuemploi -d simuemploi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://simuemploi:ci-only-not-a-secret@127.0.0.1:5432/simuemploi_test
+      SIMUEMPLOI_TEST_DATABASE_URL: postgresql+psycopg://simuemploi:ci-only-not-a-secret@127.0.0.1:5432/simuemploi_test
+    defaults:
+      run:
+        working-directory: application/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer les dépendances verrouillées
+        run: |
+          python -m pip install -r requirements-dev.lock.txt
+          python -m pip install -e . --no-deps
+      - name: Ruff
+        run: |
+          python -m ruff check src tests ../tools alembic
+          python -m ruff format --check src tests ../tools alembic
+      - name: Mypy
+        run: python -m mypy
+      - name: Migrations depuis une base vide
+        run: python -m alembic upgrade head
+      - name: Seed du catalogue
+        run: python ../tools/seed_catalog.py
+      - name: Tests unitaires et dépôt PostgreSQL
+        run: python -m pytest -q
+      - name: Contrat OpenAPI à jour
+        run: python ../tools/export_openapi.py --check
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: application/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Activer pnpm
+        run: corepack enable
+      - name: Installer les dépendances verrouillées
+        run: pnpm install --frozen-lockfile
+      - name: TypeScript et build
+        run: pnpm run build
+      - name: Build de la démo (/application/)
+        run: pnpm run build --base=/application/
+
+  browser:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: simuemploi
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: simuemploi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U simuemploi -d simuemploi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://simuemploi:ci-only-not-a-secret@127.0.0.1:5432/simuemploi_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Backend (dépendances verrouillées)
+        working-directory: application/backend
+        run: |
+          python -m pip install -r requirements-dev.lock.txt
+          python -m pip install -e . --no-deps
+          python -m alembic upgrade head
+          python ../tools/seed_catalog.py
+      - name: Frontend (dépendances verrouillées)
+        working-directory: application/frontend
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Navigateur de test
+        working-directory: application/frontend
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Recette navigateur de bout en bout
+        working-directory: application/frontend
+        run: |
+          cd ../backend
+          CATALOG_STORE=postgres python -m uvicorn simuemploi.app:create_app --factory --host 127.0.0.1 --port 8000 &
+          cd ../frontend
+          pnpm run dev &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/health/live && curl -sf http://127.0.0.1:5173/ && break
+            sleep 2
+          done
+          pnpm run test:browser

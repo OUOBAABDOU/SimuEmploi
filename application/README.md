@@ -92,9 +92,39 @@ Sur un poste sans Chrome installé, `pnpm exec playwright install chromium` inst
 
 Le [plan des sprints pour cinq développeurs](../docs/candidat/02_SPRINTS_CINQ_DEVELOPPEURS.md) et les [dossiers de sprint livrés](../output/pdf/SimuEmploi_Sprints_PDF_v01) restent les références de travail. Ce journal suit la réalisation réelle sans déclarer tous les lots terminés.
 
+## Catalogue sur PostgreSQL (tranche S1)
+
+Le dépôt d'exemples JSON reste le défaut. Pour servir le catalogue depuis PostgreSQL :
+
+```powershell
+cd backend
+$env:DATABASE_URL='postgresql+psycopg://USER:PASS@127.0.0.1:5432/simuemploi'
+.\.venv\Scripts\python.exe -m alembic upgrade head          # migrations
+.\.venv\Scripts\python.exe ../tools/seed_catalog.py         # exemples, idempotent
+$env:CATALOG_STORE='postgres'
+.\run-dev.ps1 -Service api                                  # ou uvicorn manuel
+```
+
+`DATABASE_URL` ne doit jamais être commitée ; utiliser un fichier `.env` local ou les variables d'environnement du poste (voir `backend/.env.example`). Les tests du dépôt réel se lancent avec `SIMUEMPLOI_TEST_DATABASE_URL` pointant vers une base jetable. Le schéma et le dépôt sont dans `backend/src/simuemploi/catalog/` (`tables.py`, `postgres.py`) ; les migrations dans `backend/alembic/`.
+
+### Sauvegarde et restauration
+
+```powershell
+$env:DATABASE_URL='postgresql+psycopg://USER:PASS@127.0.0.1:5432/simuemploi'
+.\.venv\Scripts\python.exe ../tools/backup_database.py backup --output ..\sauvegardes
+.\.venv\Scripts\python.exe ../tools/backup_database.py verify --file ..\sauvegardes\simuemploi-<horodatage>.dump
+.\.venv\Scripts\python.exe ../tools/backup_database.py restore --file ..\sauvegardes\<fichier>.dump --database simuemploi_restore
+```
+
+Le dump est au format `pg_dump -Fc` (compressé). `verify` contrôle que l'archive est lisible ; `restore` refuse une base contenant déjà des tables catalogue. Les fichiers `*.dump` et `sauvegardes*/` sont exclus de Git. La restauration d'exercice du 16/12/2026 a restitué les 4 scénarios et 4 publications sur une base vide.
+
+### CI
+
+Le workflow `.github/workflows/verify.yml` exécute sur GitHub Actions : lint/format Ruff, mypy strict, migrations Alembic depuis une base PostgreSQL 16 vide, seed, tests unitaires et tests du dépôt réel, contrôle du contrat OpenAPI, build frontend et recette navigateur de bout en bout (API + Vite + Chromium). Toute défaillance bloque la fusion.
+
 ## Prochaine tranche
 
-Préparer PostgreSQL/Alembic, remplacer le dépôt d’exemples par un catalogue versionné persistant et qualifier migrations/CI/restauration. En parallèle, faire relire le premier corpus et attribuer les responsables. Les comptes OIDC, les réponses sauvegardées, l’IA, l’audio et la vidéo suivent ensuite leurs critères. Aucun entraînement simulé ou score statique de maquette n’est présenté comme une fonctionnalité opérationnelle.
+Qualifier migrations/CI/restauration et faire évoluer le catalogue versionné persistant (le dépôt PostgreSQL est en place, le contenu publié reste à relire). En parallèle, faire relire le premier corpus et attribuer les responsables. Les comptes OIDC, les réponses sauvegardées, l’IA, l’audio et la vidéo suivent ensuite leurs critères. Aucun entraînement simulé ou score statique de maquette n’est présenté comme une fonctionnalité opérationnelle.
 
 L’application refuse actuellement tout `APP_ENV` autre que `local` ou `test`. Aucun déploiement de production n’a été réalisé. Les contrôles de charge nationale, de disponibilité, de coûts et de traitement des données devront être exécutés avant ouverture du pilote puis montée en charge.
 

@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from starlette.responses import Response
 
 from simuemploi.catalog.models import CatalogPage, Domain, ScenarioDetail
-from simuemploi.catalog.repository import ExampleCatalogRepository
+from simuemploi.catalog.repository import CatalogRepository, ExampleCatalogRepository
 from simuemploi.catalog.service import CatalogService, InvalidCursorError
 
 
@@ -25,7 +25,10 @@ class HealthResponse(BaseModel):
     version: str = "0.1.0"
 
 
-def create_app(environment: str | None = None) -> FastAPI:
+def create_app(
+    environment: str | None = None,
+    repository: CatalogRepository | None = None,
+) -> FastAPI:
     environment = environment or os.getenv("APP_ENV", "local")
     if environment not in {"local", "test"}:
         raise RuntimeError("The example catalog is restricted to local and test environments")
@@ -38,7 +41,17 @@ def create_app(environment: str | None = None) -> FastAPI:
             "Aucun compte ou entraînement privé."
         ),
     )
-    catalog = CatalogService(ExampleCatalogRepository())
+    if repository is None and os.getenv("CATALOG_STORE") == "postgres":
+        database_url = os.getenv("DATABASE_URL", "").strip()
+        if not database_url:
+            raise RuntimeError("CATALOG_STORE=postgres exige DATABASE_URL.")
+        from simuemploi.catalog.postgres import (
+            PostgresCatalogRepository,
+            create_engine_from_url,
+        )
+
+        repository = PostgresCatalogRepository(create_engine_from_url(database_url))
+    catalog = CatalogService(repository or ExampleCatalogRepository())
 
     @app.middleware("http")
     async def request_context(
