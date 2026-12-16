@@ -29,9 +29,7 @@ def main() -> None:
                     "de trois essais ; aucun résultat ni avis de réception reçu."
                 ),
                 "previous_routing_proposal": deepcopy(routing["routing_proposal"]),
-                "previous_external_router_variant": deepcopy(
-                    routing["external_router_variant"]
-                ),
+                "previous_external_router_variant": deepcopy(routing["external_router_variant"]),
             }
         )
         evidence["api_qualification_plan"] = {
@@ -83,9 +81,7 @@ def main() -> None:
             }
         )
         for capacity in ["next_question", "evaluate_answer", "build_report"]:
-            routing["routing_proposal"][capacity]["primary_candidate"] = (
-                "agentrouter_external"
-            )
+            routing["routing_proposal"][capacity]["primary_candidate"] = "agentrouter_external"
         routing["external_router_variant"].update(
             candidate="AgentRouter",
             prioritized_for_qualification=True,
@@ -114,9 +110,7 @@ def main() -> None:
             json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
     refresh()
-    print(
-        "AgentRouter prioritaire ; essais prévus le 22/11/2026 ; aucun appel ni résultat créé."
-    )
+    print("AgentRouter prioritaire ; essais prévus le 22/11/2026 ; aucun appel ni résultat créé.")
 
 
 if __name__ == "__main__":

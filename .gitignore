@@ -25,3 +25,6 @@ Thumbs.db
 tmp/
 outils/sprints-word/qa/
 outils/sprints-word/test-rendu.docx
+*.dump
+sauvegardes*/
+.env.local

@@ -19,9 +19,7 @@ def refresh() -> None:
     serialized = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     template = (DOSSIER / "atelier.template.html").read_text(encoding="utf-8")
     if template.count("__S0_DATA__") != 1:
-        raise ValueError(
-            "Le modèle de l’atelier doit contenir un emplacement de données."
-        )
+        raise ValueError("Le modèle de l’atelier doit contenir un emplacement de données.")
     (DOSSIER / "donnees-atelier.json").write_text(serialized, encoding="utf-8")
     (DOSSIER / "atelier.html").write_text(
         template.replace("__S0_DATA__", serialized.replace("<", "\\u003c")),

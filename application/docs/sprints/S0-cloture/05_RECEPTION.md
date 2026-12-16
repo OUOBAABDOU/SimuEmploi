@@ -6,7 +6,7 @@ Référence S0-0.4, 22 novembre 2026. La préparation du dossier et la décision
 |---|---|---|
 | Responsable produit / métier nommé | Nomination reçue | **OUOBA Abdou Rasmané**, réponse dans ce chat |
 | Premier corpus relu par responsable métier | Trois avis sur les banques, axes, grilles et politique adaptative, datés et versionnés | **Trois banques v3 approuvées par OUOBA Abdou Rasmané le 22/11/2026**, réponse dans ce chat |
-| Maquettes et parcours compris par candidats | Séances réelles, notes des dix tâches, difficultés et corrections | **Aucun candidat disponible pour le moment**, réponse du porteur ; aucun résultat reçu |
+| Maquettes et parcours compris par candidats | Séances réelles, notes des dix tâches, difficultés et corrections | **Quatre personnes annoncées disponibles pour des essais autonomes** ; pays et profil à confirmer ; aucun résultat reçu |
 | Affectation D1–D5 et capacité réelle | Noms ou pseudonymes, heures disponibles, périmètre compris | **Périmètres des cinq développeurs confirmés par le coordinateur le 22/11/2026** ; 24 h chacun |
 | Contrats/décisions relus | Avis responsable, choix et conditions restant à fermer avant chaque lot | **Référence de conception S0-0.4 approuvée le 22/11/2026** ; offre, modèle, budget et politique de données encore ouverts |
 | Orientation fournisseur pour le texte | Choix de priorité distinct de la qualification et de la réception | AgentRouter premier candidat à qualifier, confirmé dans ce chat ; appels inactifs |

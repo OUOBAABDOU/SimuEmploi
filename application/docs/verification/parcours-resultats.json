@@ -1,7 +1,7 @@
 {
-  "executed_at": "2026-11-21T23:19:16.064Z",
+  "executed_at": "2026-12-16T21:49:49.463Z",
   "baseURL": "http://127.0.0.1:5173",
-  "browser": "157.0.8103.40",
+  "browser": "159.0.8154.59",
   "checks": [
     {
       "name": "Accueil réel et illustration sur ordinateur",
