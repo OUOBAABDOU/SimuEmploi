@@ -216,7 +216,7 @@
         if(!v.permission||!v.tested||technicalBlock(v)){v.error=true;v.message='Terminez les réglages et le test avant de commencer.';}
         else if(v.workflow==='live'&&!v.liveConsent){v.error=true;v.message='Choisissez explicitement si vous autorisez la transmission de votre voix avant le dialogue.';}
         else if(v.workflow==='live'&&v.situation==='offline'){v.error=true;v.message='Le dialogue en direct demande une connexion. Choisissez une réponse enregistrée ou le texte.';}
-        else {v.screen=v.workflow==='live'?'live':'question';v.localOnly=false;v.livePaused=false;}
+        else {if(v.finished){v.question=1;v.textAnswer='';v.finished=false;}v.textMode=false;v.screen=v.workflow==='live'?'live':'question';v.localOnly=false;v.livePaused=false;}
       }
       else if(action==='fallback-audio'){halt(v);v.fallbackAudio=true;v.sendVideo=false;v.permission=false;v.tested=false;v.screen='setup';v.message='Mode audio de secours. Vérifiez le microphone avant de continuer.';}
       else if(action==='listen')v.questionPlaying=!v.questionPlaying;
@@ -241,8 +241,8 @@
       else if(action==='edit-transcript'){if(v.transcriptEditing&&v.transcript.trim().length===0){v.error=true;v.message='La transcription corrigée ne peut pas être vide.';}else{if(v.transcriptEditing)v.transcriptVersion++;v.transcriptEditing=!v.transcriptEditing;}}
       else if(action==='analyze'){if(v.transcriptEditing){v.error=true;v.message='Confirmez d’abord la correction.';}else v.screen='feedback';}
       else if(action==='retry-analysis'){v.situation='normal';root.querySelector('#sm-situation').value='normal';v.message='Retour de démonstration affiché. Aucune analyse réelle exécutée.';}
-      else if(action==='next'){halt(v);if(v.question===5)v.screen='ended';else{v.question++;v.screen='question';v.duration=0;v.playSeconds=0;v.sendConsent=false;v.transcript=sampleTranscript;v.transcriptEditing=false;}}
-      else if(action==='keep-local'){halt(v);v.localOnly=true;v.screen='ended';}
+      else if(action==='next'){halt(v);if(v.question===5){v.screen='ended';v.finished=true;}else{v.question++;v.screen=v.textMode?'text':'question';v.textAnswer='';v.duration=0;v.playSeconds=0;v.sendConsent=false;v.transcript=sampleTranscript;v.transcriptEditing=false;}}
+      else if(action==='keep-local'){halt(v);v.localOnly=true;v.screen='ended';v.finished=true;}
       else if(action==='mute')v.micMuted=!v.micMuted;
       else if(action==='turn'){if(v.micMuted){v.error=true;v.message='Votre microphone est coupé. Activez-le pour prendre la parole.';}else v.coachSpeaking=!v.coachSpeaking;}
       else if(action==='pause-live')v.livePaused=true;
@@ -252,8 +252,8 @@
       else if(action==='fallback-turns'){halt(v);v.workflow='turns';v.livePaused=true;v.screen='question';v.sendVideo=false;v.message='La question courante est conservée pour une réponse enregistrée. Transition de démonstration.';}
       else if(action==='end-live')v.confirmEnd=true;
       else if(action==='cancel-end')v.confirmEnd=false;
-      else if(action==='confirm-end'){halt(v);v.livePaused=true;v.micMuted=true;v.cameraOn=false;v.screen='ended';v.confirmEnd=false;}
-      else if(action==='submit-text'){if((v.textAnswer||'').trim().length<20){v.error=true;v.message='Ajoutez un contexte et votre démarche dans cet exemple.';}else {v.screen='feedback';v.message='Réponse texte de démonstration ; aucun média ni texte transmis.';}}
+      else if(action==='confirm-end'){halt(v);v.livePaused=true;v.micMuted=true;v.cameraOn=false;v.screen='ended';v.finished=true;v.confirmEnd=false;}
+      else if(action==='submit-text'){if(!(v.textAnswer||'').trim()){v.error=true;v.message='Saisissez une réponse fictive avant de valider. Une réponse courte est acceptée.';}else {v.textMode=true;v.screen='feedback';v.message='Réponse texte de démonstration ; aucun média ni texte transmis.';}}
       mark(v);
       let focus;
       if(v.error)focus=v.element.querySelector('[data-field="'+(action==='begin'?'liveConsent':action==='send'?'sendConsent':action==='submit-text'?'textAnswer':'transcript')+'"]');
@@ -265,6 +265,7 @@
       else if(previous!==v.screen)focus=v.element.querySelector('.sm-main button');
       else focus=[...v.element.querySelectorAll('[data-action]')].find(el=>el.dataset.action===action);
       focus?.focus({preventScroll:true});
+      if(previous!==v.screen)focus?.scrollIntoView({block:'nearest'});
     });
     if(globalThis.Tweak){const tweak=new Tweak({container:v.element,onChange:()=>render(v)});tweak.addSlider(v,'radius',{label:'Arrondi des surfaces',min:8,max:24,unit:'px'});tweak.addSlider(v,'gap',{label:'Espacement du parcours',min:14,max:28,unit:'px'});}
   });

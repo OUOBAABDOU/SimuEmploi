@@ -1,3 +1,18 @@
+const player = document.getElementById('explainer-video');
+player.addEventListener('play', () => window.demoTrack('video_play'));
+player.addEventListener('ended', () => window.demoTrack('video_ended'));
+document.getElementById('activate-video-profile').onclick=async()=>{
+  const consent=document.getElementById('activity-consent'),nickname=document.getElementById('tester-pseudonym');
+  if(!consent.checked){document.getElementById('identity-status').textContent='Acceptez le suivi facultatif pour l’activer.';return;}
+  if(nickname.value.trim().length<2){document.getElementById('identity-status').textContent='Choisissez un pseudonyme de 2 à 40 caractères.';nickname.focus();return;}
+  try{const own=window.demoIdentity.profile || {};
+    await window.demoEnableIdentity({pseudonym:nickname.value.trim(),country:own.country || 'Non précisé',objective:own.objective || 'unspecified',role:own.role || 'reviewer',device:innerWidth<780?'écran mobile / tablette':'écran ordinateur'});
+  }catch(error){document.getElementById('identity-status').textContent=error.message;}
+};
+document.getElementById('activity-consent').onchange=async()=>{
+  if(document.getElementById('activity-consent').checked) return;
+  try{await window.demoRevokeIdentity();}catch(error){document.getElementById('identity-status').textContent=error.message;}
+};
 fetch('/video-chapters.json').then(response => {
   if (!response.ok) throw new Error('chapters');
   return response.json();

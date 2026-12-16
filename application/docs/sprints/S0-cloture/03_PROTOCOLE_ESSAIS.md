@@ -6,7 +6,9 @@ Référence S0-0.4. **Aucun essai utilisateur réel n’est encore déclaré ré
 
 **Statut confirmé ensuite dans ce chat : « Pas encore réalisés ».** La date initiale reste une planification ; aucune séance ni nouvelle date n’est déclarée. Les relectures métier et de conception et les périmètres/backlog sont déjà validés : la prochaine action est la réalisation et l’observation des séances.
 
-Le porteur précise ensuite **« Pas de candidat disponible pour le moment »**. La réalisation attend donc une disponibilité réelle. Aucune séance synthétique de contrôle de formulaire n’est intégrée aux observations humaines.
+Le porteur avait précisé **« Pas de candidat disponible pour le moment »**. Il annonce maintenant quatre personnes disponibles, avec des essais **en autonomie, chacun depuis son appareil**. Leur pays et leur profil premier emploi/stage ne sont pas encore connus du porteur. L’étape actuelle est le lancement et la collecte des retours ; aucune séance ni aucun accord n’est prérempli. Aucune séance synthétique de contrôle de formulaire n’est intégrée aux observations humaines.
+
+Pour cette boucle autonome, utiliser les [consignes d’essai autonome](../../../demo/CONSIGNES_ESSAI_AUTONOME.md) avec le guide public. Les exports sont des déclarations à relire : conserver leur mode et leur source, vérifier le contexte réel et compléter les tâches manquantes par une clarification ou un essai ciblé. Ne pas déclarer une observation supervisée quand le test a été effectué seul.
 
 ## Participants et organisation
 

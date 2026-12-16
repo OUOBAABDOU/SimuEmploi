@@ -4,11 +4,13 @@ Ce dossier ajoute un guide public d’essais à la référence S0-0.4. Il ne re�
 
 **Vidéo explicative disponible :** ouvrir `/video` depuis le lien courant pour le lecteur et le téléchargement MP4. La [source du montage](video/README.md) comprend la narration, les sous-titres et les captures. Le fichier téléchargé peut se regarder hors ligne.
 
+**Consignes PDF :** `/guide-essais.pdf`, quatre pages avec les tâches, liens et QR code. **Administration privée :** `/admin`, avec le compte unique décrit dans [Administration](ADMINISTRATION.md). Les identifiants et le journal restent sur ce poste, hors Git. Un code visiteur VIS est attribué automatiquement dès l’ouverture et regroupe les demandes de pages/PDF/MP4 du même navigateur pendant 24 heures maximum. Le profil déclaré et les actions détaillées restent facultatifs. Aucun code ne vérifie l’identité d’une personne ; les enregistrements restent 30 jours.
+
 ## Ce que les testeurs peuvent essayer
 
 | Espace | Fonctionnement réel | Limites |
 |---|---|---|
-| Guide | Dix consignes S0, exemples cliquables, notes, vérification de complétude, téléchargement JSON | Notes en mémoire de la page, sans transmission automatique |
+| Guide | Dix consignes S0, exemples cliquables, notes, vérification de complétude, téléchargement JSON | Notes en mémoire de la page, sans transmission automatique ; suivi d’actions facultatif distinct |
 | Application | Frontend React construit, catalogue servi par FastAPI, filtres, lecture des cinq questions | Pas de compte, séance réelle, réponses sauvegardées ou retour IA |
 | Candidat | Maquette cliquable, règles adaptatives locales, pause, coupure, reprise, rapport partiel | Réponses fictives en mémoire ; aucun fournisseur IA |
 | Audio / vidéo | Réglages, prises, relecture et direct simulés | Aucun accès au microphone ou à la caméra ; aucun média enregistré |
@@ -55,6 +57,8 @@ Ne pas lancer les deux modes simultanément sur le même port.
 
 ## Comment organiser un essai à distance
 
+Pour la boucle de quatre personnes annoncées disponibles le 22 novembre 2026, utiliser les [consignes d’essai autonome](CONSIGNES_ESSAI_AUTONOME.md). Leur pays et leur profil restent à confirmer ; aucun résultat n’est encore déclaré. Avec leur accord facultatif, un pseudonyme et un code commun relient leurs actions dans l’admin privé. La fiche explique les champs déclarés, les durées et l’arrêt du suivi.
+
 1. Ouvrir le lien HTTPS sur le téléphone ou l’ordinateur du testeur. Un essai sur un autre réseau, par exemple les données mobiles, permet de vérifier l’accès extérieur. Un test depuis l’étranger doit être confirmé par un testeur situé ailleurs ; il ne peut pas être déduit d’un contrôle local.
 2. Lire l’introduction : on teste les écrans, pas le candidat. Utiliser un exemple inventé et aucun nom, CV ou contact personnel. Si un animateur observe, il peut accompagner par un canal déjà convenu ; cette démo ne crée pas une visioconférence.
 3. Choisir pays, objectif et rôle, accepter la participation et démarrer. Le code de séance est aléatoire. Les champs pays/objectif/rôle sont ensuite figés pour éviter de changer le contexte du compte rendu en cours.
@@ -73,7 +77,7 @@ Cloudflare transporte le trafic HTTPS du test et voit les requêtes qui transite
 
 Le tunnel temporaire ne fournit pas de domaine fixe ni de garantie de disponibilité. La veille, l’arrêt du PC, la fermeture de session, une panne électrique/réseau ou l’arrêt des processus coupent l’accès. Pour une séance prévue, brancher le poste, garder la session ouverte et éviter la veille pendant la séance. Aucun réglage d’alimentation ou pare-feu du poste n’est modifié par les scripts.
 
-Le partage expose uniquement le guide, les deux maquettes sélectionnées, le frontend construit et les routes de lecture du catalogue. Il n’expose pas le serveur Vite, Swagger, OpenAPI, le dépôt, les documents internes, l’atelier de preuves ou un répertoire de fichiers. Les permissions de caméra, micro et géolocalisation sont désactivées pour la démo.
+Le partage expose le guide, son PDF, la vidéo, les deux maquettes sélectionnées, le frontend construit, les routes de lecture du catalogue et le formulaire admin. Les données et exports admin exigent une session authentifiée ; la route de suivi accepte uniquement des événements bornés. Le serveur Vite, Swagger, OpenAPI, le dépôt, les identifiants, les documents internes et l’atelier de preuves ne sont pas exposés. Les permissions de caméra, micro et géolocalisation sont désactivées pour la démo.
 
 ## Vérifier et diagnostiquer
 

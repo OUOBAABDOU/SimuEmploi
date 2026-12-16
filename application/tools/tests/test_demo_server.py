@@ -7,12 +7,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.demo_activity import provision
 from tools.serve_demo import VIDEO_FILE, create_demo_app
 
 
 @pytest.fixture
-def client():
-    return TestClient(create_demo_app())
+def client(tmp_path):
+    provision(tmp_path)
+    return TestClient(create_demo_app(state_root=tmp_path))
 
 
 def test_real_catalog_and_built_application(client):
@@ -43,15 +45,10 @@ def test_internal_files_are_not_public(client, path):
 
 
 def test_no_write_endpoint_and_no_capture(client):
-    assert (
-        client.post("/api/v1/scenarios", json={"answer": "fiction"}).status_code == 405
-    )
+    assert client.post("/api/v1/scenarios", json={"answer": "fiction"}).status_code == 405
     response = client.get("/")
     assert response.status_code == 200
-    assert (
-        response.headers["permissions-policy"]
-        == "camera=(), microphone=(), geolocation=()"
-    )
+    assert response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()"
     assert response.headers["x-frame-options"] == "SAMEORIGIN"
     assert response.headers["cache-control"] == "no-store"
     assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
@@ -66,10 +63,7 @@ def test_mockups_return_to_public_guide(client):
 
 
 def test_tunnel_host_allowed_other_host_refused(client):
-    assert (
-        client.get("/", headers={"Host": "example.trycloudflare.com"}).status_code
-        == 200
-    )
+    assert client.get("/", headers={"Host": "example.trycloudflare.com"}).status_code == 200
     assert client.get("/", headers={"Host": "unrelated.example"}).status_code == 400
 
 

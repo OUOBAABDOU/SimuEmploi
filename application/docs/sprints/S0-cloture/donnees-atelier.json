@@ -763,6 +763,19 @@
           "verdict": "pending",
           "notes": ""
         }
+      },
+      {
+        "id": "2026-11-22-four-autonomous-testers-available",
+        "date": "2026-11-22",
+        "source": "Déclaration directe du porteur et deux réponses dans ce chat",
+        "availability_reply": "ceux qui doivent faire les essai sont disiponible",
+        "mode_reply": "En autonomie, chacun depuis son appareil",
+        "profile_and_count_reply": "je ne sais pas , 4 d'abord",
+        "available_people_reported": 4,
+        "mode": "autonomous",
+        "target_profile_confirmed": false,
+        "scope": "Quatre personnes disponibles selon le porteur. Leur pays, leur qualité de candidat au premier emploi/stage, leur accord et les résultats restent à établir. Aucune séance créée ; aucun avis de réception reçu.",
+        "previous_status": "awaiting_candidate_availability"
       }
     ],
     "review_addendum": "API-0.1",
@@ -787,9 +800,9 @@
     "candidate_test_plan": {
       "planned_date": "2026-11-22",
       "target_participants": 3,
-      "status": "awaiting_candidate_availability",
+      "status": "available_awaiting_autonomous_reports",
       "status_confirmed_at": "2026-11-22",
-      "status_source": "Réponse directe du porteur : Pas de candidat disponible pour le moment",
+      "status_source": "Déclaration et réponses directes du porteur dans ce chat",
       "status_history": [
         {
           "date": "2026-11-22",
@@ -802,10 +815,26 @@
           "previous_status": "planned_no_observations_received",
           "reply_received": "Pas encore réalisés",
           "scope": "Statut des trois essais prévus ; aucune séance ni nouvelle date déclarée."
+        },
+        {
+          "id": "2026-11-22-four-autonomous-testers-available",
+          "date": "2026-11-22",
+          "source": "Déclaration directe du porteur et deux réponses dans ce chat",
+          "availability_reply": "ceux qui doivent faire les essai sont disiponible",
+          "mode_reply": "En autonomie, chacun depuis son appareil",
+          "profile_and_count_reply": "je ne sais pas , 4 d'abord",
+          "available_people_reported": 4,
+          "mode": "autonomous",
+          "target_profile_confirmed": false,
+          "scope": "Quatre personnes disponibles selon le porteur. Leur pays, leur qualité de candidat au premier emploi/stage, leur accord et les résultats restent à établir. Aucune séance créée ; aucun avis de réception reçu.",
+          "previous_status": "awaiting_candidate_availability"
         }
       ],
       "planning_source": "Réponse directe du porteur : 22/11/2026",
-      "notes": "Les dates observées et résultats seront saisis après les séances réelles."
+      "notes": "Lancement de quatre essais autonomes. Pays, rôle et objectif à renseigner par chaque testeur ; accord à recueillir. Les exports restent des déclarations non validées jusqu’à relecture du contexte réel. Aucun participant ni résultat prérempli. Minimum de référence : trois séances candidates exploitables, cible cinq.",
+      "available_people_reported": 4,
+      "test_mode": "autonomous",
+      "target_profile_confirmed": false
     },
     "design_review": {
       "reviewer": "OUOBA Abdou Rasmané",

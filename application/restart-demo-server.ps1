@@ -3,14 +3,24 @@ $stateRoot = Join-Path (Split-Path $PSScriptRoot -Parent) '.tooling/demo'
 $statePath = Join-Path $stateRoot 'processes.json'
 if (-not (Test-Path -LiteralPath $statePath)) { throw 'Lancer start-demo.ps1 avant une mise à jour du serveur.' }
 $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
-foreach ($service in @($state.tunnel, $state.server)) {
+foreach ($service in @($state.tunnel)) {
     $process = Get-Process -Id $service.id -ErrorAction Stop
     if ($process.StartTime.ToUniversalTime().Ticks -ne ([datetime]$service.started_at).ToUniversalTime().Ticks -or $process.Path -ne $service.executable) {
         throw "Le processus $($service.id) ne correspond plus à la démo enregistrée."
     }
 }
-& taskkill.exe /PID $state.server.id /T /F | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "Échec de l'arrêt du serveur de démo enregistré." }
+$knownServer = Get-Process -Id $state.server.id -ErrorAction SilentlyContinue
+if ($knownServer) {
+    if ($knownServer.Path -ne $state.server.executable -or $knownServer.StartTime.ToUniversalTime().Ticks -ne ([datetime]$state.server.started_at).ToUniversalTime().Ticks) {
+        throw 'Le PID du serveur appartient maintenant à un autre processus ; arrêt annulé.'
+    }
+    & taskkill.exe /PID $state.server.id /T /F | Out-Null
+    if ($LASTEXITCODE -ne 0 -and (Get-Process -Id $state.server.id -ErrorAction SilentlyContinue)) {
+        throw "Échec de l'arrêt du serveur de démo enregistré."
+    }
+}
+$portOwner = Get-NetTCPConnection -LocalPort $state.port -State Listen -ErrorAction SilentlyContinue
+if ($portOwner) { throw 'Le port de démo est encore occupé ; aucun autre processus ne sera arrêté.' }
 $pythonPath = Join-Path $PSScriptRoot 'backend/.venv/Scripts/python.exe'
 $server = Start-Process -FilePath $pythonPath -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru -ArgumentList @(
     '-m', 'uvicorn', 'tools.serve_demo:create_demo_app', '--factory', '--host', '127.0.0.1', '--port', "$($state.port)", '--no-access-log'
